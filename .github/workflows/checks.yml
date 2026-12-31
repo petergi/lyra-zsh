@@ -18,6 +18,7 @@ jobs:
         run: |
           ./tests/run.zsh
           python3 tests/terminal.py
+          python3 -B tests/progress.py
       - name: Exercise Zsh safety properties
         run: zsh -f tests/security.zsh
   security:

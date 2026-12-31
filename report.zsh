@@ -65,29 +65,87 @@ _lyra_collect() {
   return 0
 }
 
+# Read exactly one byte from the descriptor we polled. A partial UTF-8
+# character must not stall the spinner while it waits for another key.
+_lyra_progress_key() {
+  setopt localoptions nomultibyte
+  local key
+  if ! read -r -u 0 -k 1 key || [[ $key == (q|$'\C-c') ]]; then
+    interrupted=1
+  fi
+}
+
 _lyra_progress() {
   local -a spinner=(⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏) reply
-  local pid
-  integer turn=0 finished
-  print -rn -- $'\e[?25l'
-  while (( ! interrupted )); do
-    finished=0
-    for pid in "${pids[@]}"; do
-      kill -0 "$pid" 2>/dev/null || (( ++finished ))
+  local pid saved='' hint=''
+  integer turn=0 finished hidden=0
+  {
+    if [[ -t 0 ]]; then
+      saved=$(command stty -g) && [[ -n $saved ]] || return 1
+      command stty -echo -icanon min 1 time 0 || return 1
+      hint='  q cancel'
+    fi
+    if [[ ${TERM:-} != dumb ]]; then
+      hidden=1
+      print -rn -- $'\e[?25l' || return 1
+    elif [[ -n $hint ]]; then
+      print -r -- "Checking$hint" || return 1
+    fi
+    while (( ! interrupted )); do
+      finished=0
+      for pid in "${pids[@]}"; do
+        kill -0 "$pid" 2>/dev/null || (( ++finished ))
+      done
+      (( finished == ${#pids} )) && break
+      if (( hidden )); then
+        turn=$((turn % ${#spinner} + 1))
+        bar "$finished" "${#pids}" 24
+        print -rn -- $'\r'"  $cyan$spinner[turn]$off Checking  $REPLY  $finished of ${#pids}$hint"$'\e[K' || return 1
+      fi
+      if [[ -n $hint ]]; then
+        zselect -t 8 -r 0 && _lyra_progress_key
+      else
+        zselect -t 8 || :
+      fi
     done
-    (( finished == ${#pids} )) && break
-    turn=$((turn % ${#spinner} + 1))
-    bar "$finished" "${#pids}" 24
-    print -rn -- $'\r'"  $cyan$spinner[turn]$off Checking  $REPLY  $finished of ${#pids}"$'\e[K'
-    zselect -t 8 || :
+    return 0
+  } always {
+    # Restore the display before waiting for workers to wind down.
+    if (( hidden )); then print -rn -- $'\r\e[K\e[?25h'; fi
+    if [[ -n $saved ]]; then command stty "$saved" || return 1; fi
+  }
+}
+
+_lyra_stop_workers() {
+  local -a pending alive reply
+  local pid
+  integer attempt
+  for pid in "${pids[@]}"; do
+    [[ -n $pid ]] || continue
+    kill -TERM "$pid" 2>/dev/null
+    pending+=("$pid")
   done
-  print -rn -- $'\r\e[K\e[?25h'
+  # Share 250 ms for TERM across the workers, then allow another 100 ms
+  # to reap those that needed KILL. Only wait after a worker has stopped.
+  for ((attempt=0; attempt<=7 && ${#pending}; ++attempt)); do
+    alive=()
+    for pid in "${pending[@]}"; do
+      if kill -0 "$pid" 2>/dev/null; then
+        (( attempt == 5 )) && kill -KILL "$pid" 2>/dev/null
+        alive+=("$pid")
+      else
+        wait "$pid" 2>/dev/null
+      fi
+    done
+    pending=("${alive[@]}")
+    if (( ${#pending} && attempt < 7 )); then zselect -t 5 || :; fi
+  done
 }
 
 run_report() {
   emulate -L zsh
   setopt localtraps extendedglob nobgnice
-  local section id dir pid line REPLY brief=${brief-false}
+  local section id dir line REPLY brief=${brief-false}
   local -a pids files lines frame
   local -A seen
   integer i rc interrupted=0 nok=0 nbad=0 nnote=0
@@ -114,7 +172,7 @@ run_report() {
       "check_${sections[i]%%:*}" </dev/null >"$files[i]" 2>/dev/null &
       pids+=("$!")
     done
-    [[ -t 1 && ${TERM:-} != dumb ]] && _lyra_progress
+    if [[ -t 1 ]]; then _lyra_progress || return 1; fi
     for ((i=1; i<=${#pids}; ++i)); do
       (( interrupted )) && return 130
       rc=0
@@ -125,11 +183,7 @@ run_report() {
       _lyra_collect "$files[i]" "${sections[i]#*:}" "$rc" || return 1
     done
   } always {
-    for pid in "${pids[@]}"; do
-      [[ -n $pid ]] || continue
-      kill -TERM "$pid" 2>/dev/null
-      wait "$pid" 2>/dev/null
-    done
+    _lyra_stop_workers
     (( ${#files} )) && command rm -f -- "${files[@]}"
     command rmdir -- "$workspace" || return 1
   }
