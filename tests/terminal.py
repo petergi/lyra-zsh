@@ -68,6 +68,32 @@ def terminal(*args, code=0, tmp=None):
         assert os.waitstatus_to_exitcode(status) == code, status
 
 
+def inline():
+    with terminal("examples/checklist.zsh", "--inline") as (fd, _):
+        transcript = expect(fd, b"Developer tools")
+        os.write(fd, b"j\r")
+        transcript += expect(fd, "❯ Editor".encode())
+        resize(fd, 16, 58)
+        transcript += expect(fd, b"Space toggle")
+        os.write(fd, b"a\r")
+        transcript += expect(fd, b"To install")
+        assert b"\x1b[?1049" not in transcript
+        assert b"\x1b[H" not in transcript and b"\x1b[J" not in transcript
+        assert b"\x1b[2K" in transcript and b"\x1b[?25h" in transcript
+        assert transcript.rfind(b"To install") > transcript.rfind(b"\x1b[2K")
+    for cancel in (True, False):
+        with terminal("examples/checklist.zsh", "--inline", code=0 if cancel else 130) as (fd, pid):
+            expect(fd, b"Developer tools")
+            if cancel:
+                os.write(fd, b"q")
+            else:
+                os.kill(pid, signal.SIGINT)
+            output = expect(fd, b"\x1b[?25h")
+            assert b"\x1b[?1049" not in output
+            mask = termios.ICANON | termios.ECHO
+            assert termios.tcgetattr(fd)[3] & mask == mask
+
+
 def checklist():
     with terminal("examples/checklist.zsh") as (fd, _):
         expect(fd, b"Developer tools")
@@ -153,6 +179,7 @@ def reports():
 
 if __name__ == "__main__":
     checklist()
+    inline()
     consent()
     doctor_status()
     reports()

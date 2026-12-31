@@ -77,6 +77,20 @@ box_row() { # box_row [text] [right-hand edge]
   frame+=("  $dim│$off${1:-}${(l:$n:):-}${2:-$dim│$off}")
 }
 
+# Compose two plain text cells, keeping styling outside the width calculation.
+columns_row() {
+  [[ $# == (3|4) && $3 == <1-9998> && ${4-0} == [01] ]] || return 2
+  (( $3 + 1 < width )) || return 2
+  local left REPLY
+  fit "$1" "$3" || return 2
+  left=$REPLY
+  if [[ ${4-0} == 1 ]]; then
+    left="${accent-$cyan}$reverse$bold$left$off"
+  fi
+  fit "$2" "$(( width - $3 - 1 ))" || return 2
+  box_row "$left$dim│$off$REPLY"
+}
+
 bar() { # bar <part> <whole> <columns>: a progress bar. Sets REPLY
   [[ ${1:-} == <0-2147483647> && ${2:-} == <0-2147483647> && ${3:-} == <0-10000> ]] || return 2
   integer full=0
@@ -89,30 +103,65 @@ print_frame() {
   frame=()
 }
 
-# Full-screen menus
-on_screen=false saved_tty=''
+# Keep the default alternate screen. Inline mode owns only its printed rows.
+on_screen=false saved_tty='' screen_mode=full
+integer _inline_rows=0
 open_screen() {
+  [[ $# -le 1 && ${1-full} == (full|inline) ]] || return 2
   [[ -t 0 && -t 1 && $on_screen == false ]] || return 1
   saved_tty=$(command stty -g) && [[ -n $saved_tty ]] || return 1
+  screen_mode=${1-full}
+  _inline_rows=0
   on_screen=true
   if ! command stty -echo -icanon min 1 time 0; then
     close_screen
     return 1
   fi
-  print -rn -- $'\e[?1049h\e[?25l\e[?7l'
+  if [[ $screen_mode == inline ]]; then
+    print -rn -- $'\e[?25l\e[?7l'
+  else
+    print -rn -- $'\e[?1049h\e[?25l\e[?7l'
+  fi
+}
+
+# Park the cursor on the final row. Never use absolute cursor positioning or
+# erase-to-end-of-screen on the main buffer. An empty frame removes the menu.
+_lyra_inline_frame() {
+  local out=$'\r'
+  integer shown=$(( $# < rows ? $# : rows ))
+  integer old=$(( _inline_rows < rows ? _inline_rows : rows ))
+  integer height=$(( old > shown ? old : shown )) i
+  (( old > 1 )) && out+=$'\e['$((old - 1))A
+  for ((i=1; i<=height; ++i)); do
+    (( i > 1 )) && out+=$'\r\n'
+    out+=$'\e[2K'
+    (( i <= shown )) && out+=$argv[i]
+  done
+  integer back=$(( height - (shown > 0 ? shown : 1) ))
+  (( back > 0 )) && out+=$'\e['${back}A
+  print -rn -- "$out"$'\r' || return 1
+  _inline_rows=$shown
 }
 close_screen() {
   [[ $on_screen == true ]] || return 0
   local rc=0
   command stty "$saved_tty" || rc=1
-  print -rn -- $'\e[?7h\e[?25h\e[?1049l' || rc=1
+  if [[ $screen_mode == inline ]]; then
+    _lyra_inline_frame || rc=1
+    print -rn -- $'\e[?7h\e[?25h' || rc=1
+  else
+    print -rn -- $'\e[?7h\e[?25h\e[?1049l' || rc=1
+  fi
   (( rc == 0 )) || return 1
-  on_screen=false
+  on_screen=false screen_mode=full
 }
 draw_frame() { # redraws in one go, without clearing first, so it never flickers
-  local eol=$'\e[K\n'
-  print -rn -- $'\e[?2026h\e[H'"${(pj:$eol:)frame[1,rows]}"$'\e[K\e[J\e[?2026l'
-  local rc=$?
+  local rc=0 eol=$'\e[K\n'
+  if [[ $screen_mode == inline ]]; then
+    _lyra_inline_frame "${frame[@]}" || rc=1
+  else
+    print -rn -- $'\e[?2026h\e[H'"${(pj:$eol:)frame[1,rows]}"$'\e[K\e[J\e[?2026l' || rc=1
+  fi
   frame=()
   return $rc
 }

@@ -73,30 +73,39 @@ wants() {
 draw_main_menu() {
   local i line=""
   measure 64
-  frame=("")
-  [[ $dry == true ]] && line="${yellow}dry run: nothing will change$off"
-  box_top "$title" "$line"
-  box_row
-  bar $ok $total $((width - 4))
-  box_row "  $REPLY"
-  line="  $green✓$off $ok installed"
-  if ((missing > 0)); then line+="   $yellow●$off $missing missing"; else line+="   ${dim}nothing missing$off"; fi
-  box_row "$line"
-  box_row
-  box_line
-  box_row
+  frame=()
+  if [[ $screen_mode == inline ]]; then
+    [[ $dry == true ]] && line="${yellow}dry run$off"
+    (( width < 36 )) && line=''
+    box_top "$title" "$line"
+  else
+    frame+=("")
+    [[ $dry == true ]] && line="${yellow}dry run: nothing will change$off"
+    box_top "$title" "$line"
+    box_row
+    bar $ok $total $((width - 4))
+    box_row "  $REPLY"
+    line="  $green✓$off $ok installed"
+    if ((missing > 0)); then line+="   $yellow●$off $missing missing"; else line+="   ${dim}nothing missing$off"; fi
+    box_row "$line"
+    box_row
+    box_line
+    box_row
+  fi
   for i in {1..4}; do
     line=${labels[i]}
     if ((i == at)); then
       fit " ❯ $line" $((width - 2))
       box_row " $cyan$reverse$bold$REPLY$off"
     else
-      box_row "    $line"
+      fit "    $line" "$width"
+      box_row "$REPLY"
     fi
   done
-  box_row
+  [[ $screen_mode == inline ]] || box_row
   box_bottom
-  frame+=("" "    ${dim}↑↓ move   enter choose   q quit$off")
+  [[ $screen_mode == inline ]] || frame+=("")
+  frame+=("    ${dim}↑↓ move   enter choose   q quit$off")
   draw_frame
 }
 
@@ -153,6 +162,7 @@ draw_list() {
   measure 100
   label_width=$((width >= 54 ? 32 : width / 2))
   room=$((rows - 6))
+  [[ $screen_mode == inline ]] && (( room > 7 )) && room=7
   ((room < 3)) && room=3
   ((room > count)) && room=$count
   ((top > count - room + 1)) && top=$((count - room + 1))
@@ -181,6 +191,9 @@ draw_list() {
       esac
       label="   $mark ${name[i]##*/}" about=${text[i]}
       [[ "${state[i]}" == blocked ]] && about+=" (something else is there)"
+    fi
+    if (( i == at )) && [[ -z $reverse ]]; then
+      label="❯ ${label# }"
     fi
     fit "$label" "$label_width"
     label=$REPLY
@@ -322,7 +335,7 @@ _lyra_setup_menu() {
   trap 'close_screen; exit 130' INT TERM HUP
   trap 'close_screen; exit 141' PIPE
   {
-    open_screen || return 2
+    open_screen "$display" || return 2
     while true; do
       main_menu || return 2
       case $choice in
@@ -338,6 +351,8 @@ _lyra_setup_menu() {
 
 run_setup() {
   emulate -L zsh
+  local display=${1-full}
+  [[ $# -le 1 && $display == (full|inline) ]] || return 2
   local answer REPLY choice mode=${mode-} dry=${dry-true} title=${title-Lyra} install_label=${install_label-Install}
   integer i
   [[ $dry == (true|false) ]] || return 2

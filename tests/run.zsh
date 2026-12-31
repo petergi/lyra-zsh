@@ -148,4 +148,19 @@ set_all 2 && die 'invalid group flag'
   limit 1 && die 'missing command'
   [[ $(limit 5 /usr/bin/printf '%s' 'two words') == 'two words' ]] || die 'command arguments'
 ) || die 'report contract'
+(
+  width=22
+  frame=()
+  columns_row '界面 width' $'Summary\nhere' 9 1 || die 'column composition'
+  visible "$frame[1]"
+  [[ $REPLY == 26 && $frame[1] != *$'\n'* ]] || die 'bounded cells'
+  columns_row x y 22 && die 'no room for right cell'
+  columns_row x y 0 && die 'missing left column'
+  columns_row x y 5 2 && die 'unknown selection state'
+  [[ ${#frame} == 1 ]] || die 'invalid cells changed the frame'
+  # A smaller frame erases only its former rows, even on a reduced terminal.
+  _inline_rows=6 rows=3
+  out=$(_lyra_inline_frame first second)
+  [[ $out == $'\r\e[2A'* && $out == *$'\e[1A\r' ]] || die 'inline row bounds'
+) || die 'drawing modes'
 print -r -- 'Lyra checks passed'
