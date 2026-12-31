@@ -1,0 +1,44 @@
+name: Lyra on WSL2
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  terminal:
+    name: Check Zsh and terminal behaviour on Ubuntu under WSL2
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Install a disposable Ubuntu distribution
+        shell: pwsh
+        run: |
+          wsl.exe --set-default-version 2
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          wsl.exe --install -d Ubuntu-24.04 --web-download --no-launch
+          exit $LASTEXITCODE
+      - name: Exercise the runtime and terminal in Linux
+        shell: pwsh
+        run: |
+          # Use Git's archive to preserve Unix modes and line endings.
+          git -c core.autocrlf=false archive --format=tar -o lyra.tar HEAD
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $checks = @'
+          set -eu
+          uname -r | grep -i 'microsoft.*WSL2'
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update -qq
+          apt-get install -y --no-install-recommends zsh python3
+          work=$(mktemp -d)
+          tar -xf lyra.tar -C "$work"
+          cd "$work"
+          export PATH=/usr/local/bin:/usr/bin:/bin LANG=C.UTF-8
+          zsh --version
+          ./tests/run.zsh
+          zsh -f tests/security.zsh
+          python3 tests/terminal.py
+          python3 -B tests/progress.py
+          '@
+          wsl.exe -d Ubuntu-24.04 -u root --cd "$env:GITHUB_WORKSPACE" --exec sh -ec ($checks.Replace("`r", ""))
+          exit $LASTEXITCODE
