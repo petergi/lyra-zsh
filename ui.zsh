@@ -46,6 +46,11 @@ fit() { # fit <text> <columns>: cuts or pads the text. Sets REPLY
   [[ ${2:-} == <0-10000> ]] || return 2
   lyra_text "$1"
   REPLY=${(mr:$2:)REPLY}
+  # Zsh can retain a double-width glyph with just one column left.
+  if (( ${(m)#REPLY} > $2 )); then
+    while (( ${(m)#REPLY} > $2 )); do REPLY=${REPLY%?}; done
+    REPLY=${(mr:$2:)REPLY}
+  fi
 }
 
 visible() { # the columns that text takes up, without its colours. Sets REPLY
