@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1 preview
+
+- Require explicit interactive approval and protect selections on cancellation.
+- Accept named Zsh functions in `bind`. Move inline actions into callbacks.
+- Keep terminal data on one line and guard terminal setup and restoration.
+- Report missing, malformed and failed checks, and isolate each report’s jobs.
+
 ## 0.1.0 preview
 
 - Added a reusable screen renderer, keyboard event loop and progress bars.

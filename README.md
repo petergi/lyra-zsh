@@ -49,7 +49,8 @@ Lyra defines global variables, functions, terminal modes and signal handlers.
 Run it in a separate process. Avoid sourcing it into your interactive shell.
 Use a UTF-8 terminal. The UI uses the Zsh modules `zsh/langinfo` and
 `zsh/zselect` and the system `stty` command. The optional `limit` helper
-in the reporting module also uses Perl.
+uses Perl to time a single external command. It does not manage descendants.
+Use `builtin limit` for Zsh’s resource limits inside these scripts.
 
 | Module | What it provides |
 | --- | --- |
@@ -73,23 +74,43 @@ what the user can choose.
 | `optional` | Available to select. Pass zero for the initial selection. |
 | `blocked` | An existing item is in the way. Protected from selection. |
 
-Keep `dry=true` while developing. For a real installer, define
-`install_chosen` and use `wants` to check each task. Only the caller
-implements changes. The menu's health action runs `doctor.sh` from the
-directory held in `here`. Keep that path under the application's control.
+For a task, pass `add` a selection of
+`0` or `1`. Only `missing` and `optional` rows can be selected. Canceling a
+custom selection restores the previous choices.
+
+Use `mode=check` for status, `mode=menu` for interactive review or `mode=all`
+for unattended operation on the current selection. The default is a dry
+run. For real changes, set `dry=false`, define `install_chosen` and use
+`wants` to check each task. Interactive installs require an explicit yes.
+Unattended operation skips the confirmation. A failed task makes the run
+fail. Keep the directory in `here` under your application's control. The
+health action runs its `doctor.sh`.
 
 ### Reports
 
-Define a list of sections and a check function per section. Use `good`,
-`note` and `bad` for results. A failing check should explain how to fix
-the problem. Keep messages on one line and omit the pipe character.
-The report returns status 1 for failures. Notes alone leave the status at 0.
+Define a list of sections and a check function per section. Use unique
+identifiers made of ASCII letters, digits and underscores, starting with a
+letter or underscore. See [the sample report](examples/doctor.sh).
+
+Each function should call `good`, `note` or `bad` at least once, then return
+success when it has finished reporting. Reserve standard output for these
+helpers. Notes alone leave the report successful. A failed check, missing
+result or malformed line fails the report. Use `brief=true` to hide passing
+items. The report waits for its own checks and keeps their original order.
 
 ### Custom screens
 
-Use fixed, trusted action strings for key bindings. The event loop interprets
-these strings as shell code. Keep user input in data variables and never
-insert it directly into an action string.
+**Upgrading from 0.1.0** — `bind` now takes the name of a Zsh function
+defined before the binding. Move inline shell actions into functions.
+The callback can read `event` and the calling menu’s local variables.
+[The checklist](checklist.zsh) shows how to handle several keys with
+one callback. Use `leave` to end the screen.
+
+Check the return value of `open_screen` before reading keys. Always pair
+it with `close_screen` on normal exit, cancellation and signals. Treat
+callback names, code and styled frames as application-controlled. For
+text from files or user input, call `lyra_text` and use the plain result
+in `REPLY` before applying colours. The `fit` helper does this automatically.
 
 ## Development
 
@@ -102,7 +123,7 @@ non-interactive output and report exit codes. Also exercise the sample
 menu in a terminal when changing rendering or keyboard handling.
 
 The interactive test uses Python 3 and a disposable terminal. It verifies
-selection, cancellation and redrawing after a window resize.
+selection, cancellation, confirmation, signal handling and resizing.
 
 ```sh
 python3 tests/terminal.py
@@ -113,7 +134,7 @@ respect NO_COLOR. Windows Subsystem for Linux still needs a native run.
 
 ## Licence
 
-Lyra 0.1.0 is distributed under the [GNU GPL version 3](LICENSE)
+Lyra 0.1.1 is distributed under the [GNU GPL version 3](LICENSE)
 (`GPL-3.0-only`). The [VERSION](VERSION) file records the bundled version.
 
 The screen and event design draws inspiration from
