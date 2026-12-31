@@ -127,5 +127,10 @@ respect NO_COLOR. Windows Subsystem for Linux still needs a native run.
 Lyra 0.1.1 is distributed under the [GNU GPL version 3](LICENSE)
 (`GPL-3.0-only`). The [VERSION](VERSION) file records the bundled version.
 
-The screen and event design draws inspiration from
-[tuish](https://github.com/alganet/tuish).
+## Origins
+
+Lyra grew out of the installer and health checks in my dotfiles.
+[tuish](https://github.com/alganet/tuish) inspired its named keyboard
+events, buffered drawing and approach to keeping menus responsive while
+a key is held. Lyra uses Zsh to build grouped checklists and run health
+checks in parallel.
