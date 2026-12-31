@@ -102,15 +102,22 @@ callback names, code and styled frames as application-controlled. For
 text from files or user input, call `lyra_text` and use the plain result
 in `REPLY` before applying colours. The `fit` helper does this automatically.
 
+## Security
+
+Read the [security policy](SECURITY.md) for the trust assumptions and
+private reporting instructions.
+
 ## Development
 
 ```sh
 ./tests/run.zsh
+zsh -f tests/security.zsh
 ```
 
 The checks cover syntax, text width, protected rows, group selection,
-non-interactive output and report exit codes. Also exercise the sample
-menu in a terminal when changing rendering or keyboard handling.
+non-interactive output and report exit codes. The security checks also
+exercise 300 generated text samples and 1,000 selection steps. Try the
+sample menu in a terminal after changing rendering or keyboard handling.
 
 The interactive test uses Python 3 and a disposable terminal. It verifies
 selection, cancellation, confirmation, signal handling and resizing.
@@ -124,7 +131,7 @@ respect NO_COLOR. Windows Subsystem for Linux still needs a native run.
 
 ## Licence
 
-Lyra 0.1.1 is distributed under the [GNU GPL version 3](LICENSE)
+Lyra 0.1.2 is distributed under the [GNU GPL version 3](LICENSE)
 (`GPL-3.0-only`). The [VERSION](VERSION) file records the bundled version.
 
 ## Origins

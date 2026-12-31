@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.2 preview
+
+- Keep double-width characters within the requested column count.
+- Exercise generated text and checklist operations under native Zsh.
+- Check workflow policy and scan Git history on every push and pull request.
+- Add private reporting guidance and describe Lyra’s origins.
+
 ## 0.1.1 preview
 
 - Require explicit interactive approval and protect selections on cancellation.
