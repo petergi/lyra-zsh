@@ -1,6 +1,8 @@
 # Changelog
 
-## 0.2.0 preview
+## 0.2.0
+
+Promoted from preview with the original signed tag and runtime intact.
 
 - Added inline checklists and custom screens that keep the final plan visible.
 - Added two-column rows with independent clipping and selection styling.

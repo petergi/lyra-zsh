@@ -1,6 +1,6 @@
 # Native Zsh interfaces for Lyra
 
-The 0.2.0 preview builds on v0.1.2. Keep the
+The 0.2.0 release builds on v0.1.2. Keep the
 existing full-screen menus, callbacks and keyboard shortcuts compatible.
 The concepts build on the [tuish](https://github.com/alganet/tuish)
 inspiration described in Lyra’s README. Write the implementation in Zsh

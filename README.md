@@ -170,6 +170,14 @@ python3 -B tests/progress.py
 Tested on Apple Silicon macOS and Debian Linux with Zsh 5.9. The menus
 respect NO_COLOR. Windows Subsystem for Linux still needs a native run.
 
+## Release status
+
+Lyra 0.2.0 is the first release outside preview. The signed tag is unchanged.
+ApogeeNvim and Orbit use the same Zsh runtime. The full-screen and inline
+menus, clipped columns, keyboard cancellation and terminal restoration
+are covered by the checks above. Pin the release when bundling it with
+another application.
+
 ## Licence
 
 Lyra 0.2.0 is distributed under the [GNU GPL version 3](LICENSE)
