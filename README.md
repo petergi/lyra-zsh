@@ -29,6 +29,24 @@ run either demo from the same directory.
 ./examples/doctor.sh
 ```
 
+### Keep the plan in your terminal
+
+Run the checklist inline to leave the final installation plan in your
+terminal history. Press **Enter** to preview the recommended choices, or
+choose **Choose what to install** to edit the selection. Press **q** to
+cancel. The default menu still uses the full screen.
+
+```sh
+./examples/checklist.zsh --inline
+```
+
+Try the sample report with a short delay. Press **q** while it is
+checking to cancel, or wait two seconds for the results.
+
+```sh
+./examples/doctor.sh --demo
+```
+
 ## Use Lyra in a script
 
 Keep the library together in a directory. Source [lyra.zsh](lyra.zsh) from
@@ -76,6 +94,11 @@ Unattended operation skips the confirmation. A failed task makes the run
 fail. Keep the directory in `here` under your application's control. The
 health action runs its `doctor.sh`.
 
+Pass `inline` to `run_setup` for the inline checklist. The picker uses at
+most seven visible item rows and scrolls as you move. Its own rows are
+cleared before the plan is printed. Avoid writing other output to the
+same terminal while the picker is active.
+
 ### Reports
 
 Define a list of sections and a check function per section. Use unique
@@ -87,6 +110,11 @@ success when it has finished reporting. Reserve standard output for these
 helpers. Notes alone leave the report successful. A failed check, missing
 result or malformed line fails the report. Use `brief=true` to hide passing
 items. The report waits for its own checks and keeps their original order.
+
+When input and output are terminals, **q** cancels a report. Cancellation
+returns 130 and stops the report’s direct workers. A check that launches
+detached programs must manage those programs itself. Redirected input
+is left alone. A non-interactive report does not need a terminal.
 
 ### Custom screens
 
@@ -101,6 +129,18 @@ it with `close_screen` on normal exit, cancellation and signals. Treat
 callback names, code and styled frames as application-controlled. For
 text from files or user input, call `lyra_text` and use the plain result
 in `REPLY` before applying colours. The `fit` helper does this automatically.
+
+Call `open_screen inline` for a custom inline screen. The default
+`open_screen` uses the alternate screen. Pair both with `close_screen`.
+
+Use `columns_row` inside a box to add two plain text cells. Pass the left
+text, right text, left width and an optional selection flag of `1` for the
+left cell. The divider occupies one column. The right cell takes the
+remaining width. Both cells are clipped and padded before styling. Use a
+visible marker such as ❯ for terminals without colour.
+
+See the [implementation checklist](docs/ROADMAP.md) for the scope and
+test criteria for these features.
 
 ## Security
 
@@ -124,6 +164,7 @@ selection, cancellation, confirmation, signal handling and resizing.
 
 ```sh
 python3 tests/terminal.py
+python3 -B tests/progress.py
 ```
 
 Tested on Apple Silicon macOS and Debian Linux with Zsh 5.9. The menus
@@ -131,7 +172,7 @@ respect NO_COLOR. Windows Subsystem for Linux still needs a native run.
 
 ## Licence
 
-Lyra 0.1.2 is distributed under the [GNU GPL version 3](LICENSE)
+Lyra 0.2.0 is distributed under the [GNU GPL version 3](LICENSE)
 (`GPL-3.0-only`). The [VERSION](VERSION) file records the bundled version.
 
 ## Origins

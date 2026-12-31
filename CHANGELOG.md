@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 preview
+
+- Added inline checklists and custom screens that keep the final plan visible.
+- Added two-column rows with independent clipping and selection styling.
+- Added keyboard cancellation to concurrent terminal health reports.
+- Kept the selection marker visible with colour disabled.
+
 ## 0.1.2 preview
 
 - Keep double-width characters within the requested column count.
