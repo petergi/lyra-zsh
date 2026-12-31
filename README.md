@@ -167,8 +167,10 @@ python3 tests/terminal.py
 python3 -B tests/progress.py
 ```
 
-Tested on Apple Silicon macOS and Debian Linux with Zsh 5.9. The menus
-respect NO_COLOR. Windows Subsystem for Linux still needs a native run.
+The checks passed with Zsh 5.9 on Apple Silicon macOS, Debian Linux and
+[Ubuntu 24.04 under WSL2](https://github.com/petergi/lyra-zsh/actions/runs/52912406990).
+The menus respect NO_COLOR. Run the [WSL2 workflow](.github/workflows/wsl.yml)
+on demand to repeat the terminal and safety tests on a fresh machine.
 
 ## Release status
 
