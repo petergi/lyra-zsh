@@ -1,0 +1,11 @@
+# Local editor files and test output
+.DS_Store
+*.sw?
+*~
+*.bak
+*.log
+.env
+.env.*
+*.pem
+*.key
+.ruff_cache/
