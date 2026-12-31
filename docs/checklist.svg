@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="784" height="336" viewBox="0 0 784 336"
+     role="img" aria-labelledby="title desc">
+  <title id="title">Choose what to install</title>
+  <desc id="desc">A Lyra checklist grouped by Editor and Languages. Neovim is installed. Search and Python are selected. Rust and Go are optional.</desc>
+  <rect width="784" height="336" rx="12" fill="#11151c"/>
+  <path d="M38 31h-6q-10 0-10 10v235q0 10 10 10h720q10 0 10-10V41q0-10-10-10h-9M313 31h303"
+        stroke="#788594" fill="none" stroke-width="2"/>
+  <g font-family="ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="18">
+    <g font-weight="bold" fill="#f0f4fa">
+      <text x="51" y="37">Choose what to install</text>
+      <text x="629" y="37" fill="#79ddc1">2 chosen</text>
+    </g>
+    <g fill="#7ed6e6" font-weight="bold">
+      <text x="42" y="70">Editor</text>
+      <text x="42" y="165">Languages</text>
+    </g>
+    <g fill="#a5b1c1">
+      <text x="380" y="70">1 of 2</text>
+      <text x="380" y="165">0 of 3</text>
+      <text x="90" y="101">Neovim</text>
+      <text x="380" y="101">Text editor</text>
+      <text x="380" y="196">Interpreter and debugger</text>
+      <text x="380" y="227">Compiler and formatter</text>
+      <text x="380" y="258">Compiler and debugger</text>
+    </g>
+    <rect x="31" y="110" width="722" height="30" fill="#86d9e9"/>
+    <g fill="#11151c">
+      <text x="90" y="132">Search</text>
+      <text x="380" y="132">Project search</text>
+      <circle cx="66" cy="125" r="6"/>
+    </g>
+    <path d="m59 94 5 5 10-12" stroke="#a5b1c1" fill="none" stroke-width="2.5"/>
+    <circle cx="66" cy="189" r="6" fill="#79ddc1"/>
+    <g fill="none" stroke="#dce1e9" stroke-width="1.5">
+      <circle cx="66" cy="220" r="6"/>
+      <circle cx="66" cy="251" r="6"/>
+    </g>
+    <text x="90" y="196" fill="#79ddc1">Python</text>
+    <g fill="#dce1e9">
+      <text x="90" y="227">Rust</text>
+      <text x="90" y="258">Go</text>
+    </g>
+    <text x="42" y="315" font-size="16" fill="#a5b1c1" xml:space="preserve">j/k move    Space toggle    a all    n none    Enter review    q back</text>
+  </g>
+</svg>

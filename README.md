@@ -2,21 +2,11 @@
 
 Build keyboard-driven menus, checklists and health reports in Zsh.
 
-Lyra bundles the drawing and input code that a terminal setup script needs.
-The example below works with the standard Zsh on macOS. It uses sample data
-and shows a plan without installing anything.
+Lyra runs in Zsh on macOS and Linux. The sample checklist uses fictional
+tool statuses so you can try the keyboard controls and review a plan
+without installing anything.
 
-```text
-  ╭─ Choose what to install ───────────────────────── 2 chosen ─╮
-  │ Editor                         1 of 2                      │
-  │   ✓ Neovim                     Text editor                 │
-  │   ● Search                     Project search              │
-  │ Languages                      0 of 3                      │
-  │   ● Python                     Interpreter and debugger    │
-  │   ○ Rust                       Compiler and formatter      │
-  │   ○ Go                         Compiler and debugger       │
-  ╰────────────────────────────────────────────────────────────╯
-```
+![Lyra checklist with Search and Python selected and Neovim already installed](docs/checklist.svg)
 
 ## Try it
 

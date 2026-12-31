@@ -6,6 +6,7 @@
 - Accept named Zsh functions in `bind`. Move inline actions into callbacks.
 - Keep terminal data on one line and guard terminal setup and restoration.
 - Report missing, malformed and failed checks, and isolate each report’s jobs.
+- Replace the README’s text drawing with a scalable checklist preview.
 
 ## 0.1.0 preview
 
